@@ -1,0 +1,140 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.dhst.autostep'
+    compileSdk 36
+    testOptions.unitTests.includeAndroidResources = true
+
+    defaultConfig {
+        applicationId "com.dhst.autostep"
+        minSdk 29
+        targetSdk 35
+        versionCode 41
+        versionName "1.41"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // 讯飞 SDK - 支持 CPU 架构
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+
+    // 核心修改：自定义 APK 文件名，增加日期时间后缀
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            // 获取格式化的当前时间（yyyyMMdd_HHmm 格式，如 20260120_1530）
+            def buildTime = buildTime()
+            // 拼接新的 APK 文件名：项目名_版本名_版本号_构建类型_时间.apk
+            def apkName = "${project.rootDir.name}_v${variant.versionName}_${variant.versionCode}_${variant.buildType.name}_${buildTime}.apk"
+            output.outputFileName = apkName
+            // 打印文件名，方便调试查看
+            println("Generated APK name: ${apkName}")
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+
+        debug {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+    
+    // 配置 JNI 库目录（讯飞 SDK 需要）
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+            java.srcDir(project.hasProperty('voiceSdk') ? 'src/vendor/java' : 'src/portable/java')
+        }
+    }
+    
+    // 启用 ViewBinding
+    buildFeatures {
+        viewBinding true
+    }
+    
+    // 排除冲突的 META-INF 文件
+    packagingOptions {
+        exclude 'META-INF/NOTICE.md'
+        exclude 'META-INF/LICENSE.md'
+        exclude 'META-INF/INDEX.LIST'
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/io.netty.versions.properties'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/MAIL.RSF'
+        exclude 'META-INF/MAIL.SF'
+        exclude 'META-INF/mail.RSF'
+        exclude 'META-INF/mail.SF'
+        exclude 'META-INF/activation.RSF'
+        exclude 'META-INF/activation.SF'
+    }
+}
+
+// 新增：生成格式化的构建时间方法
+def buildTime() {
+    def date = new Date()
+    // 格式：年 (4 位) 月 (2 位) 日 (2 位)_时 (2 位) 分 (2 位)，确保时间格式统一且易读
+    def formattedDate = date.format('yyyyMMdd_HHmm')
+    return formattedDate
+}
+
+dependencies {
+    implementation "androidx.room:room-runtime:2.5.2"
+    annotationProcessor "androidx.room:room-compiler:2.5.2"
+    testImplementation "org.robolectric:robolectric:4.11.1"
+    // AndroidX Core
+    implementation libs.core.ktx
+    implementation libs.appcompat
+    implementation libs.material
+    
+    // Flexbox
+    implementation libs.flexbox
+    
+    // Lifecycle
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:${libs.versions.lifecycleRuntimeKtx.get()}"
+    implementation "androidx.activity:activity-ktx:${libs.versions.activityKtx.get()}"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:${libs.versions.lifecycleRuntimeKtx.get()}"
+    
+    // RecyclerView
+    implementation libs.recyclerview
+    
+    // Coroutines
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:${libs.versions.kotlinxCoroutines.get()}"
+    
+    // Glide 图片加载
+    implementation libs.glide
+    
+    // OkHttp 网络请求
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    
+    // Gson JSON 解析
+    implementation libs.gson
+    
+    // FastJSON2
+    implementation 'com.alibaba.fastjson2:fastjson2:2.0.47'
+    
+    // 讯飞语音听写 SDK（本地 JAR）
+    if (project.hasProperty('voiceSdk')) implementation files('libs/Msc.jar')
+    
+    // 测试
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+}
