@@ -1,5 +1,7 @@
 # AutoStep for Android
 
+[中文说明 · Android 维修工序记录](#中文说明)
+
 Kotlin and Java Android app for workshop records, step timing, photos, Room drafts and submission recovery.
 
 整備作業の写真・時間・手順を記録する Android アプリです。写真のアップロードが途中で失敗したときに、どこから再開できるかをコードで追えます。
@@ -42,3 +44,15 @@ Start in [MainActivity](app/src/main/java/com/dhst/autostep/MainActivity.kt). Fo
 ## Public build
 
 The real backend is replaced by `https://api.example.invalid` and the upload key is empty. Login and uploads require your own compatible test backend. No production account or demo credentials are distributed. The portable speech adapter reports unavailable speech input and allows manual typing. The original recognizer source remains in [src/vendor](app/src/vendor). To build that variant, provide an authorized Msc.jar and native libraries under app/libs, configure your own speech resources, then supply -PvoiceSdk. No commercial speech binaries or signing keys are bundled.
+
+---
+
+## 中文说明
+
+AutoStep 让维修人员按工序拍照、计时、填写说明，并将未完成的记录保存为 Room 草稿。项目使用 Kotlin 和 Java。
+
+**第三张照片上传失败时会怎样？** [提交逻辑](app/src/main/java/com/dhst/autostep/manager/TaskSubmission.kt)每传完一张就保存本地路径和远端地址。第三张失败后，本次上传停止。重试时，如果前两张的本地文件仍在且上传记录有效，应用会跳过它们。照片上传成功和整份维修记录提交成功要分开判断。
+
+从 [MainActivity](app/src/main/java/com/dhst/autostep/MainActivity.kt) 进入编辑流程，再看[草稿管理](app/src/main/java/com/dhst/autostep/data/TaskRepository.kt)和[回归测试](app/src/test)。
+
+使用 JDK 17、Android SDK 36 和 Android 10 及以上设备。Windows 下运行 `.\gradlew.bat :app:assembleDebug`。公开版支持手动输入，登录和上传需要自备兼容测试服务。截图展示原有流程。便携调试版曾编译通过，实机和在线服务尚未验证。
